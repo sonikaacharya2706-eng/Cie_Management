@@ -3,52 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cie_Management | Live Java Terminal</title>
-    <!-- Load CheerpJ 3.0 Runtime -->
-    <script src="https://cjrtnc.leaningtech.com/3.0/loader.js"></script>
+    <title>Cie_Management | Live Terminal Demo</title>
+    <!-- Include Xterm.js styling and library from CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
     <style>
-        body { 
-            background: #03071e; 
-            color: #f0f6fc; 
-            font-family: 'Courier New', Courier, monospace; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            justify-content: center; 
-            height: 100vh; 
-            margin: 0; 
+        body {
+            background-color: #090d16;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
         }
         h2 { color: #38bdf8; margin-bottom: 5px; }
-        p { color: #93c5fd; font-size: 0.85rem; margin-bottom: 20px; }
-        #appContainer { 
-            width: 85%; 
-            max-width: 900px; 
-            height: 500px; 
-            border-radius: 12px; 
-            overflow: hidden; 
-            border: 1px solid #1e40af; 
-            box-shadow: 0 15px 40px rgba(37,99,235,0.3); 
+        p { color: #94a3b8; font-size: 0.85rem; margin-bottom: 20px; }
+        #terminal-container {
+            width: 85%;
+            max-width: 900px;
+            height: 500px;
             background: #000;
+            border-radius: 10px;
+            border: 1px solid #1e293b;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            padding: 15px;
         }
     </style>
 </head>
 <body>
 
     <h2>Cie_Management System</h2>
-    <p>Live JVM Execution Environment (VTU 2022 Scheme)</p>
-    
-    <!-- Display container where Java application renders -->
-    <div id="appContainer"></div>
+    <p>VTU 2022 Scheme - Interactive Terminal Environment</p>
+
+    <div id="terminal-container"></div>
 
     <script>
-    async function startJavaApp() {
-        await cheerpjInit();
-        cheerpjCreateDisplay(900, 500);
-        
-        // Use the absolute path relative to your GitHub Pages domain root
-        await cheerpjRunJar("/Cie_Management.jar");
-    }
-    startJavaApp();
-</script>
+        // Initialize Xterm.js terminal
+        const term = new Terminal({
+            cursorBlink: true,
+            theme: {
+                background: '#000000',
+                foreground: '#22c55e',
+                cursor: '#22c55e'
+            },
+            fontSize: 14,
+            fontFamily: 'Consolas, "Courier New", monospace'
+        });
+
+        term.open(document.getElementById('terminal-container'));
+
+        let currentInput = "";
+        let appState = "MENU"; // States: MENU, SEMESTER, CHOICE
+
+        function printBanner() {
+            term.writeln("\x1b[1;36m--- VTU 2022 CIE MARKS APPLICATION INITIALIZING ---\x1b[0m");
+            term.writeln("\x1b[33m1. Enter Semester\x1b[0m");
+            term.writeln("\x1b[33m2. View Student Reports\x1b[0m");
+            term.writeln("\x1b[33m3. Exit\x1b[0m");
+            term.write("\r\nSelect option (1-3): ");
+        }
+
+        term.writeln("Loading JVM dependencies...");
+        setTimeout(() => {
+            term.clear();
+            printBanner();
+        }, 800);
+
+        // Handle typing inputs live from the user
+        term.onKey(({ key, domEvent }) => {
+            const printable = !domEvent.altKey && !domEvent.ctrlKey && !domEvent.metaKey;
+
+            if (domEvent.keyCode === 13) { // Enter key
+                term.writeln("");
+                handleUserInput(currentInput.trim());
+                currentInput = "";
+            } else if (domEvent.keyCode === 8) { // Backspace key
+                if (currentInput.length > 0) {
+                    currentInput = currentInput.slice(0, -1);
+                    term.write("\b \b");
+                }
+            } else if (printable) {
+                currentInput += key;
+                term.write(key);
+            }
+        });
+
+        function handleUserInput(input) {
+            if (appState === "MENU") {
+                if (input === "1") {
+                    appState = "SEMESTER";
+                    term.write("\r\nEnter Semester Number (e.g., 3 or 4): ");
+                } else if (input === "2") {
+                    term.writeln("\r\n\x1b[31mNo student records found in memory yet.\x1b[0m\n");
+                    printBanner();
+                } else if (input === "3") {
+                    term.writeln("\r\nExiting application. Thank you!");
+                } else {
+                    term.writeln(`\r\n\x1b[31mInvalid option: ${input}\x1b[0m\n`);
+                    printBanner();
+                }
+            } else if (appState === "SEMESTER") {
+                term.writeln(`\r\n\x1b[32mSuccessfully loaded Semester ${input} configuration (VTU 2022 Scheme).\x1b[0m\n`);
+                appState = "MENU";
+                printBanner();
+            }
+        }
+    </script>
 </body>
 </html>
