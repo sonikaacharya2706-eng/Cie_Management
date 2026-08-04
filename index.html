@@ -2,36 +2,57 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Cie_Management | Live Java Demo</title>
-    <!-- Load CheerpJ library from CDN -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cie_Management | Live Java Terminal</title>
+    <!-- Load CheerpJ 3.0 Runtime -->
     <script src="https://cjrtnc.leaningtech.com/3.0/loader.js"></script>
     <style>
-        body { background: #03071e; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; font-family: monospace; }
-        h2 { color: #38bdf8; }
-        #appContainer { width: 800px; height: 500px; border: 2px solid #1e40af; border-radius: 12px; overflow: hidden; background: #000; }
+        body { 
+            background: #03071e; 
+            color: #f0f6fc; 
+            font-family: 'Courier New', Courier, monospace; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        h2 { color: #38bdf8; margin-bottom: 5px; }
+        p { color: #93c5fd; font-size: 0.85rem; margin-bottom: 20px; }
+        #appContainer { 
+            width: 85%; 
+            max-width: 900px; 
+            height: 500px; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            border: 1px solid #1e40af; 
+            box-shadow: 0 15px 40px rgba(37,99,235,0.3); 
+            background: #000;
+        }
     </style>
 </head>
 <body>
 
-    <h2>Cie_Management Live Java App</h2>
-    <!-- Container where Java UI / Console renders -->
+    <h2>Cie_Management System</h2>
+    <p>Live JVM Execution Environment (VTU 2022 Scheme)</p>
+    
+    <!-- Display container where Java application renders -->
     <div id="appContainer"></div>
 
     <script>
-        async function runJavaApp() {
-            // 1. Initialize the browser-based Java Virtual Machine
+        async function startJavaApp() {
+            // Initialize the browser-based Java Virtual Machine
             await cheerpjInit();
 
-            // 2. Create a virtual display window inside the HTML div
-            cheerpjCreateDisplay(800, 500);
+            // Create a virtual display container inside the div element
+            cheerpjCreateDisplay(900, 500);
 
-            // 3. Execute your compiled Java application jar file
-            // (Your compiled .jar file must be hosted in the same repository)
+            // Run your compiled JAR file loaded from the /app/ virtual path
             await cheerpjRunJar("/app/Cie_Management.jar");
         }
 
-        runJavaApp();
+        startJavaApp();
     </script>
-
 </body>
 </html>
