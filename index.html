@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cie_Management | Live Java Demo</title>
+    <!-- Load CheerpJ library from CDN -->
+    <script src="https://cjrtnc.leaningtech.com/3.0/loader.js"></script>
+    <style>
+        body { background: #03071e; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; font-family: monospace; }
+        h2 { color: #38bdf8; }
+        #appContainer { width: 800px; height: 500px; border: 2px solid #1e40af; border-radius: 12px; overflow: hidden; background: #000; }
+    </style>
+</head>
+<body>
+
+    <h2>Cie_Management Live Java App</h2>
+    <!-- Container where Java UI / Console renders -->
+    <div id="appContainer"></div>
+
+    <script>
+        async function runJavaApp() {
+            // 1. Initialize the browser-based Java Virtual Machine
+            await cheerpjInit();
+
+            // 2. Create a virtual display window inside the HTML div
+            cheerpjCreateDisplay(800, 500);
+
+            // 3. Execute your compiled Java application jar file
+            // (Your compiled .jar file must be hosted in the same repository)
+            await cheerpjRunJar("/app/Cie_Management.jar");
+        }
+
+        runJavaApp();
+    </script>
+
+</body>
+</html>
