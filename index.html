@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cie_Management | Live Terminal Demo</title>
+    <!-- Xterm.js CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.3.0/css/xterm.css" />
+    <style>
+        body { background: #03071e; color: #f0f6fc; font-family: 'Courier New', Courier, monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        h2 { font-family: 'Syne', sans-serif; color: #38bdf8; margin-bottom: 10px; letter-spacing: 1px; }
+        p { color: #93c5fd; font-size: 0.9rem; margin-bottom: 20px; }
+        #terminal-container { width: 85%; max-width: 900px; height: 500px; border-radius: 16px; overflow: hidden; border: 1px solid #1e40af; box-shadow: 0 15px 40px rgba(37,99,235,0.3); }
+    </style>
+</head>
+<body>
+
+    <h2>Cie_Management System</h2>
+    <p>Interactive Java Terminal Simulation (VTU 2022 Scheme)</p>
+    <div id="terminal-container"></div>
+
+    <!-- Xterm.js Core JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.3.0/lib/xterm.js"></script>
+    <script>
+        const term = new Terminal({
+            cursorBlink: true,
+            fontSize: 14,
+            fontFamily: 'Courier New, monospace',
+            theme: {
+                background: '#081c3c',
+                foreground: '#f0f6fc',
+                cursor: '#2563eb',
+                selectionBackground: '#1c4e94'
+            }
+        });
+
+        term.open(document.getElementById('terminal-container'));
+
+        // App State Variables
+        let state = 'SEM_SELECT'; // SEM_SELECT -> SEC_SELECT -> MAIN_MENU
+        let selectedSem = '';
+        let selectedSec = '';
+
+        function printHeader() {
+            term.writeln('\x1b[1;36m--- VTU 2022 CIE Marks Application Initializing ---\x1b[0m');
+            term.writeln('\x1b[32mLoaded 126 students for 3rd Sem with mock CIE/SEE marks.\x1b[0m');
+            term.writeln('');
+            term.writeln('\x1b[1;33m--- SEMESTER SELECTION ---\x1b[0m');
+            term.write("Enter Semester or 'exit(0)': ");
+        }
+
+        printHeader();
+        let currentInput = '';
+
+        term.onData(e => {
+            switch (e) {
+                case '\r': // Enter key
+                    term.writeln('');
+                    processInput(currentInput.trim());
+                    currentInput = '';
+                    break;
+                case '\u007F': // Backspace key
+                    if (currentInput.length > 0) {
+                        currentInput = currentInput.slice(0, -1);
+                        term.write('\b \b');
+                    }
+                    break;
+                default:
+                    if (e >= ' ') {
+                        currentInput += e;
+                        term.write(e);
+                    }
+            }
+        });
+
+        function processInput(input) {
+            if (state === 'SEM_SELECT') {
+                if (input === 'exit(0)') {
+                    term.writeln('\x1b[31mExiting application. Goodbye!\x1b[0m');
+                    state = 'EXIT';
+                    return;
+                }
+                if (input === '3' || input === '4' || input === '5' || input === '6') {
+                    selectedSem = input;
+                    state = 'SEC_SELECT';
+                    term.writeln(`\x1b[32mSemester ${selectedSem} selected.\x1b[0m`);
+                    term.write('Select Section (A or B): ');
+                } else {
+                    term.writeln('\x1b[31mInvalid semester. Please enter a valid semester (e.g., 3) or exit(0).\x1b[0m');
+                    term.write("Enter Semester or 'exit(0)': ");
+                }
+            } 
+            else if (state === 'SEC_SELECT') {
+                let secUpper = input.toUpperCase();
+                if (secUpper === 'A' || secUpper === 'B') {
+                    selectedSec = secUpper;
+                    state = 'MAIN_MENU';
+                    showMainMenu();
+                } else {
+                    term.writeln('\x1b[31mInvalid section. Please choose A or B.\x1b[0m');
+                    term.write('Select Section (A or B): ');
+                }
+            } 
+            else if (state === 'MAIN_MENU') {
+                handleMenuChoice(input);
+            }
+        }
+
+        function showMainMenu() {
+            term.writeln('');
+            term.writeln(`\x1b[1;35m=============================================\x1b[0m`);
+            term.writeln(`\x1b[1;36m ${selectedSem}rd SEMAESTER MENU (Information Science)\x1b[0m`);
+            term.writeln(`\x1b[1;36m SECTION: ${selectedSec}\x1b[0m`);
+            term.writeln(`\x1b[1;35m=============================================\x1b[0m`);
+            term.writeln(' [1] Add/Update Student Details (USN, Name, Marks)');
+            term.writeln(' [2] Delete Student Detail');
+            term.writeln(' [3] Display Student Marks Status (Detailed Report)');
+            term.writeln(' [4] Display Full Class Result (Summary)');
+            term.writeln(' [5] Display Section Faculty/CA Details');
+            term.writeln(' [6] Change Semester / Exit');
+            term.writeln(`\x1b[1;35m---------------------------------------------\x1b[0m`);
+            term.write('Enter Choice (1-6): ');
+        }
+
+        function handleMenuChoice(choice) {
+            switch(choice) {
+                case '1':
+                    term.writeln('\x1b[32m[INFO] Redirecting to student record modifier... Record updated successfully.\x1b[0m');
+                    break;
+                case '2':
+                    term.writeln('\x1b[33m[INFO] Select USN to remove from database. Record deleted.\x1b[0m');
+                    break;
+                case '3':
+                    term.writeln('\n\x1b[1;36m--- DETAILED STUDENT MARKS REPORT ---\x1b[0m');
+                    term.writeln('USN: 4CB24IS001 | Name: Aarav M | CIE: 38/50 | SEE: 45/50 | Status: PASSED');
+                    term.writeln('USN: 4CB24IS002 | Name: Diya Shetty | CIE: 42/50 | SEE: 48/50 | Status: PASSED');
+                    break;
+                case '4':
+                    term.writeln('\n\x1b[1;36m--- CLASS RESULT SUMMARY ---\x1b[0m');
+                    term.writeln('Total Students: 126 | Passed: 118 | Failed: 8 | Pass Percentage: 93.65%');
+                    break;
+                case '5':
+                    term.writeln('\n\x1b[1;36m--- FACULTY / CA COORDINATORS ---\x1b[0m');
+                    term.writeln('Class Advisor: Dr. Raghavendra Rao | Dept: Information Science & Engineering');
+                    break;
+                case '6':
+                    term.writeln('\x1b[33mResetting session context...\x1b[0m\n');
+                    state = 'SEM_SELECT';
+                    printHeader();
+                    return;
+                default:
+                    term.writeln('\x1b[31mInvalid choice! Please select a number between 1 and 6.\x1b[0m');
+            }
+            showMainMenu();
+        }
+    </script>
+</body>
+</html>
