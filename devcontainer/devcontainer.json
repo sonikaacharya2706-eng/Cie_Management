@@ -1,0 +1,15 @@
+{
+  "name": "Cie_Management Terminal",
+  "image": "mcr.microsoft.com/devcontainers/java:1-17-bullseye",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "workbench.startupEditor": "none"
+      },
+      "extensions": [
+        "vscjava.vscode-java-pack"
+      ]
+    }
+  },
+  "postCreateCommand": "javac app/App.java data/*.java && java app.App"
+}
