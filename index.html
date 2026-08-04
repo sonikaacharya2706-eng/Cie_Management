@@ -10,7 +10,7 @@
         body { background: #03071e; color: #f0f6fc; font-family: 'Courier New', Courier, monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
         h2 { font-family: 'Syne', sans-serif; color: #38bdf8; margin-bottom: 10px; letter-spacing: 1px; }
         p { color: #93c5fd; font-size: 0.9rem; margin-bottom: 20px; }
-        #terminal-container { width: 85%; max-width: 900px; height: 500px; border-radius: 16px; overflow: hidden; border: 1px solid #1e40af; box-shadow: 0 15px 40px rgba(37,99,235,0.3); }
+        #terminal-container { width: 85%; max-width: 900px; height: 500px; border-radius: 16px; overflow: hidden; border: 1px solid #1e40af; box-shadow: 0 15px 40px rgba(37,99,235,0.3); cursor: text; }
     </style>
 </head>
 <body>
@@ -21,6 +21,9 @@
 
     <!-- Xterm.js Core JS -->
     <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.3.0/lib/xterm.js"></script>
+    <!-- Xterm.js Fit Addon JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.8.0/lib/addon-fit.js"></script>
+    
     <script>
         const term = new Terminal({
             cursorBlink: true,
@@ -34,10 +37,20 @@
             }
         });
 
-        term.open(document.getElementById('terminal-container'));
+        const fitAddon = new FitAddon.FitAddon();
+        term.loadAddon(fitAddon);
+
+        const container = document.getElementById('terminal-container');
+        term.open(container);
+        fitAddon.fit();
+
+        // Ensure clicking anywhere inside the box focuses the terminal
+        container.addEventListener('click', () => {
+            term.focus();
+        });
 
         // App State Variables
-        let state = 'SEM_SELECT'; // SEM_SELECT -> SEC_SELECT -> MAIN_MENU
+        let state = 'SEM_SELECT'; 
         let selectedSem = '';
         let selectedSec = '';
 
@@ -50,6 +63,8 @@
         }
 
         printHeader();
+        term.focus(); // Focus terminal on load
+
         let currentInput = '';
 
         term.onData(e => {
@@ -80,7 +95,7 @@
                     state = 'EXIT';
                     return;
                 }
-                if (input === '3' || input === '4' || input === '5' || input === '6') {
+                if (['3', '4', '5', '6'].includes(input)) {
                     selectedSem = input;
                     state = 'SEC_SELECT';
                     term.writeln(`\x1b[32mSemester ${selectedSem} selected.\x1b[0m`);
@@ -109,7 +124,7 @@
         function showMainMenu() {
             term.writeln('');
             term.writeln(`\x1b[1;35m=============================================\x1b[0m`);
-            term.writeln(`\x1b[1;36m ${selectedSem}rd SEMAESTER MENU (Information Science)\x1b[0m`);
+            term.writeln(`\x1b[1;36m ${selectedSem}rd SEMESTER MENU (Information Science)\x1b[0m`);
             term.writeln(`\x1b[1;36m SECTION: ${selectedSec}\x1b[0m`);
             term.writeln(`\x1b[1;35m=============================================\x1b[0m`);
             term.writeln(' [1] Add/Update Student Details (USN, Name, Marks)');
