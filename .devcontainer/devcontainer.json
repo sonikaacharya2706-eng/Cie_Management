@@ -1,0 +1,17 @@
+{
+  "name": "Car Management Demo",
+  "image": "://microsoft.com",
+  "onCreateCommand": "mkdir -p bin && javac -d bin src/*.java",
+  "updateContentCommand": "echo 'alias run=\"java -cp bin Car_Management\"' >> ~/.bashrc",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.profiles.linux": {
+          "bash": {
+            "path": "bash"
+          }
+        }
+      }
+    }
+  }
+}
