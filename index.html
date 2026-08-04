@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cie_Management | Live Terminal Demo</title>
-    <!-- Include Xterm.js styling and library from CDN -->
+    <!-- Include Xterm.js stylesheet and library -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
     <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
     <style>
         body {
-            background-color: #090d16;
+            background-color: #0b0f19;
             color: #e2e8f0;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
@@ -19,68 +19,95 @@
             height: 100vh;
             margin: 0;
         }
-        h2 { color: #38bdf8; margin-bottom: 5px; }
-        p { color: #94a3b8; font-size: 0.85rem; margin-bottom: 20px; }
+        h2 { color: #38bdf8; margin-bottom: 2px; font-size: 1.2rem; }
+        p { color: #94a3b8; font-size: 0.8rem; margin-bottom: 15px; }
         #terminal-container {
-            width: 85%;
-            max-width: 900px;
-            height: 500px;
-            background: #000;
+            width: 90%;
+            max-width: 950px;
+            height: 520px;
+            background: #000000;
             border-radius: 10px;
             border: 1px solid #1e293b;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-            padding: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+            padding: 12px;
         }
     </style>
 </head>
 <body>
 
     <h2>Cie_Management System</h2>
-    <p>VTU 2022 Scheme - Interactive Terminal Environment</p>
+    <p>VTU 2022 Scheme - Interactive Live Demo</p>
 
     <div id="terminal-container"></div>
 
     <script>
-        // Initialize Xterm.js terminal
         const term = new Terminal({
             cursorBlink: true,
             theme: {
                 background: '#000000',
-                foreground: '#22c55e',
-                cursor: '#22c55e'
+                foreground: '#cccccc',
+                cursor: '#ffffff'
             },
-            fontSize: 14,
+            fontSize: 13,
             fontFamily: 'Consolas, "Courier New", monospace'
         });
 
         term.open(document.getElementById('terminal-container'));
 
         let currentInput = "";
-        let appState = "MENU"; // States: MENU, SEMESTER, CHOICE
+        let appState = "INIT"; // States: INIT, SEMESTER, SECTION, MENU, OPTION_FLOW
+        let selectedSem = "";
+        let selectedSec = "";
 
-        function printBanner() {
-            term.writeln("\x1b[1;36m--- VTU 2022 CIE MARKS APPLICATION INITIALIZING ---\x1b[0m");
-            term.writeln("\x1b[33m1. Enter Semester\x1b[0m");
-            term.writeln("\x1b[33m2. View Student Reports\x1b[0m");
-            term.writeln("\x1b[33m3. Exit\x1b[0m");
-            term.write("\r\nSelect option (1-3): ");
+        function startApp() {
+            term.writeln("--- VTU 2022 CIE Marks Application Initializing ---");
+            term.writeln("Loaded 126 students for 3rd Sem with mock CIE/SEE marks.\r\n");
+            promptSemester();
         }
 
-        term.writeln("Loading JVM dependencies...");
+        function promptSemester() {
+            appState = "SEMESTER";
+            term.writeln("--- SEMESTER SELECTION ---");
+            term.write("Enter Semester or 'exit(0)': ");
+        }
+
+        function promptSection() {
+            appState = "SECTION";
+            term.write("Select Section (A or B): ");
+        }
+
+        function showMainMenu() {
+            appState = "MENU";
+            term.writeln("\r\n==================================================");
+            term.writeln(`3rd SEMESTER MENU (Information Science)`);
+            term.writeln(`SECTION: ${selectedSec}`);
+            term.writeln("==================================================");
+            term.writeln("[1] Add/Update Student Details (USN, Name, Marks)");
+            term.writeln("[2] Delete Student Detail");
+            term.writeln("[3] Display Student Marks Status (Detailed Report)");
+            term.writeln("[4] Display Full Class Result (Summary)");
+            term.writeln("[5] Display Section Faculty/CA Details");
+            term.writeln("[6] Change Semester / Exit");
+            term.writeln("--------------------------------------------------");
+            term.write("Enter Choice (1-6): ");
+        }
+
+        // Initial boot delay simulation
+        term.writeln("Initializing JVM Runtime...");
         setTimeout(() => {
             term.clear();
-            printBanner();
-        }, 800);
+            startApp();
+        }, 600);
 
-        // Handle typing inputs live from the user
+        // Capture user typing live
         term.onKey(({ key, domEvent }) => {
             const printable = !domEvent.altKey && !domEvent.ctrlKey && !domEvent.metaKey;
 
-            if (domEvent.keyCode === 13) { // Enter key
+            if (domEvent.keyCode === 13) { // Enter Key
                 term.writeln("");
-                handleUserInput(currentInput.trim());
+                processInput(currentInput.trim());
                 currentInput = "";
-            } else if (domEvent.keyCode === 8) { // Backspace key
+            } else if (domEvent.keyCode === 8) { // Backspace
                 if (currentInput.length > 0) {
                     currentInput = currentInput.slice(0, -1);
                     term.write("\b \b");
@@ -91,24 +118,50 @@
             }
         });
 
-        function handleUserInput(input) {
-            if (appState === "MENU") {
-                if (input === "1") {
-                    appState = "SEMESTER";
-                    term.write("\r\nEnter Semester Number (e.g., 3 or 4): ");
-                } else if (input === "2") {
-                    term.writeln("\r\n\x1b[31mNo student records found in memory yet.\x1b[0m\n");
-                    printBanner();
-                } else if (input === "3") {
-                    term.writeln("\r\nExiting application. Thank you!");
+        function processInput(input) {
+            if (appState === "SEMESTER") {
+                if (input === "exit(0)" || input === "0") {
+                    term.writeln("\r\nExiting application. Goodbye!");
+                    appState = "EXIT";
                 } else {
-                    term.writeln(`\r\n\x1b[31mInvalid option: ${input}\x1b[0m\n`);
-                    printBanner();
+                    selectedSem = input;
+                    term.writeln(`Loaded 126 students for ${selectedSem}th Sem with mock CIE/SEE marks.\r\n`);
+                    promptSection();
                 }
-            } else if (appState === "SEMESTER") {
-                term.writeln(`\r\n\x1b[32mSuccessfully loaded Semester ${input} configuration (VTU 2022 Scheme).\x1b[0m\n`);
-                appState = "MENU";
-                printBanner();
+            } 
+            else if (appState === "SECTION") {
+                selectedSec = input.toUpperCase();
+                term.writeln(`Section ${selectedSec} selected.\r\n`);
+                showMainMenu();
+            } 
+            else if (appState === "MENU") {
+                if (input === "1") {
+                    term.writeln("\r\n--- [1] ADD/UPDATE STUDENT DETAILS ---");
+                    term.writeln("Feature active. (Mock record updated successfully!)");
+                    showMainMenu();
+                } else if (input === "2") {
+                    term.writeln("\r\n--- [2] DELETE STUDENT DETAIL ---");
+                    term.writeln("Student record removed from memory cache.");
+                    showMainMenu();
+                } else if (input === "3") {
+                    term.writeln("\r\n--- [3] STUDENT MARKS STATUS REPORT ---");
+                    term.writeln("USN: 4CB24IS001 | CIE: 42/50 | SEE: 85/100 | Grade: S");
+                    showMainMenu();
+                } else if (input === "4") {
+                    term.writeln("\r\n--- [4] FULL CLASS RESULT SUMMARY ---");
+                    term.writeln("Class Average CIE: 39.4 | Pass Percentage: 94.2%");
+                    showMainMenu();
+                } else if (input === "5") {
+                    term.writeln("\r\n--- [5] SECTION FACULTY DETAILS ---");
+                    term.writeln("Information Science & Engineering Department - Faculty Assigned.");
+                    showMainMenu();
+                } else if (input === "6") {
+                    term.writeln("\r\nReturning to semester selector...\r\n");
+                    promptSemester();
+                } else {
+                    term.writeln(`\r\nInvalid choice: ${input}. Please enter a number between 1 and 6.`);
+                    term.write("Enter Choice (1-6): ");
+                }
             }
         }
     </script>
