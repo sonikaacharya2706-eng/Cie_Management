@@ -41,18 +41,14 @@
     <div id="appContainer"></div>
 
     <script>
-        async function startJavaApp() {
-            // Initialize the browser-based Java Virtual Machine
-            await cheerpjInit();
-
-            // Create a virtual display container inside the div element
-            cheerpjCreateDisplay(900, 500);
-
-            // Run your compiled JAR file loaded from the /app/ virtual path
-            await cheerpjRunJar("Cie_Management.jar");
-        }
-
-        startJavaApp();
-    </script>
+    async function startJavaApp() {
+        await cheerpjInit();
+        cheerpjCreateDisplay(900, 500);
+        
+        // Use the absolute path relative to your GitHub Pages domain root
+        await cheerpjRunJar("/Cie_Management.jar");
+    }
+    startJavaApp();
+</script>
 </body>
 </html>
